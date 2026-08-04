@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mastermind DNA — AI Boardroom Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Source+Serif+4:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#14161C;
+    --navy-2:#1C1F29;
+    --navy-3:#242838;
+    --paper:#E8E1CE;
+    --paper-2:#DED4B8;
+    --ink:#221C14;
+    --ink-soft:#4A4536;
+    --text-light:#EDE7D8;
+    --text-muted:#9C9683;
+    --crimson:#A93226;
+    --crimson-bright:#C13B2E;
+    --brass:#C9A227;
+    --line:rgba(237,231,216,0.12);
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--navy);
+    color:var(--text-light);
+    font-family:'Source Serif 4', serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+
+  .mono{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+  }
+
+  a{color:inherit;}
+
+  :focus-visible{
+    outline:2px solid var(--brass);
+    outline-offset:3px;
+  }
+
+  .wrap{
+    max-width:920px;
+    margin:0 auto;
+    padding:0 24px;
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(20,22,28,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding-top:16px;
+    padding-bottom:16px;
+  }
+  .brand{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .brand .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--crimson-bright);
+    box-shadow:0 0 0 3px rgba(169,50,38,0.25);
+  }
+  .nav-cta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--brass);
+    text-decoration:none;
+    border:1px solid rgba(201,162,39,0.4);
+    padding:8px 14px;
+  }
+  .nav-cta:hover{background:rgba(201,162,39,0.1);}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:96px 0 80px;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:
+      linear-gradient(rgba(237,231,216,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(237,231,216,0.035) 1px, transparent 1px);
+    background-size:42px 42px;
+    mask-image:radial-gradient(ellipse 70% 60% at 50% 20%, black 0%, transparent 75%);
+    pointer-events:none;
+  }
+  .case-no{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--text-muted);
+    letter-spacing:0.1em;
+    margin-bottom:28px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .case-no::after{
+    content:"";
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+  .stamp{
+    position:absolute;
+    top:64px;
+    right:24px;
+    border:3px solid var(--crimson-bright);
+    color:var(--crimson-bright);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    font-weight:600;
+    letter-spacing:0.15em;
+    padding:8px 12px;
+    transform:rotate(9deg);
+    opacity:0;
+    animation:stampIn 0.6s cubic-bezier(.2,1.4,.4,1) 0.5s forwards;
+  }
+  @keyframes stampIn{
+    0%{opacity:0; transform:rotate(9deg) scale(2.4);}
+    60%{opacity:1;}
+    100%{opacity:0.9; transform:rotate(9deg) scale(1);}
+  }
+  .hero h1{
+    font-size:clamp(34px, 6vw, 58px);
+    line-height:1.08;
+    max-width:760px;
+    color:var(--text-light);
+  }
+  .hero h1 em{
+    font-style:italic;
+    color:var(--brass);
+  }
+  .hero p.sub{
+    margin-top:24px;
+    max-width:520px;
+    font-size:18px;
+    color:var(--text-muted);
+  }
+  .hero-actions{
+    margin-top:40px;
+    display:flex;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  .btn-primary{
+    background:var(--brass);
+    color:var(--navy);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    text-decoration:none;
+    padding:14px 24px;
+    display:inline-block;
+    border:1px solid var(--brass);
+  }
+  .btn-primary:hover{background:transparent; color:var(--brass);}
+  .scroll-link{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--text-muted);
+    text-decoration:none;
+    border-bottom:1px solid var(--line);
+    padding-bottom:2px;
+  }
+  .scroll-link:hover{color:var(--text-light); border-color:var(--text-light);}
+
+  /* ---------- SECTION HEADER (generic) ---------- */
+  .section{
+    padding:80px 0;
+    border-top:1px solid var(--line);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--crimson-bright);
+    margin-bottom:16px;
+  }
+  .section h2{
+    font-size:clamp(26px, 4vw, 36px);
+    color:var(--text-light);
+    max-width:640px;
+  }
+
+  /* ---------- AGITATE ---------- */
+  .brief-card{
+    margin-top:32px;
+    background:var(--navy-2);
+    border:1px solid var(--line);
+    border-left:3px solid var(--crimson-bright);
+    padding:28px 32px;
+    max-width:640px;
+  }
+  .brief-card p{
+    font-size:17px;
+    color:var(--text-muted);
+  }
+  .brief-card p + p{margin-top:14px;}
+  .brief-card strong{color:var(--text-light); font-weight:600;}
+
+  /* ---------- PERSONNEL GRID ---------- */
+  .grid{
+    margin-top:40px;
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:14px;
+  }
+  .card{
+    background:var(--navy-2);
+    border:1px solid var(--line);
+    padding:18px;
+    transition:border-color 0.2s ease, transform 0.2s ease;
+  }
+  .card:hover{border-color:rgba(201,162,39,0.5); transform:translateY(-2px);}
+  .card .dossier-no{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    color:var(--text-muted);
+    letter-spacing:0.08em;
+  }
+  .card h3{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.05em;
+    color:var(--text-light);
+    margin-top:10px;
+  }
+  .card .redact{
+    display:inline-block;
+    background:var(--text-light);
+    color:transparent;
+    border-radius:2px;
+    user-select:none;
+  }
+  .card p.trait{
+    margin-top:10px;
+    font-size:14px;
+    color:var(--text-muted);
+    font-family:'Source Serif 4', serif;
+  }
+  .card.locked{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    background:repeating-linear-gradient(135deg, var(--navy-2), var(--navy-2) 8px, var(--navy-3) 8px, var(--navy-3) 16px);
+    color:var(--text-muted);
+  }
+  .card.locked .mono{font-size:11px;}
+  .card.locked .lock-num{
+    font-family:'Fraunces', serif;
+    font-size:28px;
+    color:var(--brass);
+    margin-bottom:6px;
+  }
+
+  /* ---------- EXHIBIT A: DEMO ---------- */
+  .exhibit-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.1em;
+    color:var(--brass);
+    margin-bottom:16px;
+  }
+  .video-frame{
+    margin-top:24px;
+    border:1px solid var(--line);
+    background:var(--navy-2);
+    aspect-ratio:16/9;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+  }
+  .video-frame::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:linear-gradient(rgba(237,231,216,0.04) 1px, transparent 1px);
+    background-size:100% 6px;
+  }
+  .play-btn{
+    width:64px;height:64px;
+    border-radius:50%;
+    border:1.5px solid var(--text-light);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    z-index:1;
+  }
+  .play-btn::after{
+    content:"";
+    border-style:solid;
+    border-width:9px 0 9px 15px;
+    border-color:transparent transparent transparent var(--text-light);
+    margin-left:4px;
+  }
+  .video-note{
+    margin-top:12px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--text-muted);
+  }
+
+  /* ---------- EXHIBIT B: SOURCE ---------- */
+  .code-block{
+    margin-top:28px;
+    background:#0F1116;
+    border:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px;
+    color:#9FB8A8;
+    padding:22px 24px;
+    overflow-x:auto;
+    line-height:1.7;
+  }
+  .code-block .c1{color:#C9A227;}
+  .code-block .c2{color:#8A9BC9;}
+  .code-block .c3{color:#6B7280;}
+
+  .feature-list{
+    margin-top:28px;
+    list-style:none;
+    display:grid;
+    gap:14px;
+  }
+  .feature-list li{
+    display:flex;
+    gap:14px;
+    align-items:baseline;
+    font-size:16px;
+    color:var(--text-muted);
+  }
+  .feature-list .chk{
+    font-family:'IBM Plex Mono', monospace;
+    color:var(--brass);
+    font-size:13px;
+    flex-shrink:0;
+  }
+  .feature-list strong{color:var(--text-light); font-weight:600;}
+
+  /* ---------- PRICING ---------- */
+  .ticket{
+    margin-top:32px;
+    max-width:440px;
+    background:var(--paper);
+    color:var(--ink);
+    position:relative;
+    padding:32px;
+    border:1px solid var(--paper-2);
+  }
+  .ticket::before, .ticket::after{
+    content:"";
+    position:absolute;
+    width:20px; height:20px;
+    background:var(--navy);
+    border-radius:50%;
+    top:50%;
+    transform:translateY(-50%);
+  }
+  .ticket::before{left:-10px;}
+  .ticket::after{right:-10px;}
+  .ticket .tk-eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--crimson);
+  }
+  .ticket h3{
+    font-size:30px;
+    margin-top:10px;
+    color:var(--ink);
+  }
+  .ticket p{
+    margin-top:8px;
+    color:var(--ink-soft);
+    font-size:15px;
+  }
+  .ticket .divider{
+    margin:22px 0;
+    border-top:1px dashed var(--ink-soft);
+    opacity:0.4;
+  }
+  .btn-dark{
+    background:var(--navy);
+    color:var(--text-light);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    text-decoration:none;
+    padding:14px 22px;
+    display:inline-block;
+    width:100%;
+    text-align:center;
+  }
+  .btn-dark:hover{background:var(--navy-3);}
+
+  /* ---------- FAQ ---------- */
+  .qa{
+    margin-top:36px;
+    max-width:680px;
+  }
+  .qa-item{
+    padding:22px 0;
+    border-top:1px solid var(--line);
+  }
+  .qa-item:last-child{border-bottom:1px solid var(--line);}
+  .qa-q{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.04em;
+    color:var(--brass);
+    margin-bottom:8px;
+  }
+  .qa-a{
+    color:var(--text-muted);
+    font-size:16px;
+  }
+
+  /* ---------- FINAL CTA ---------- */
+  .final{
+    text-align:center;
+    padding:96px 0 80px;
+  }
+  .final h2{
+    max-width:600px;
+    margin:0 auto;
+    font-size:clamp(28px, 5vw, 42px);
+  }
+  .final p{
+    margin:20px auto 0;
+    max-width:460px;
+    color:var(--text-muted);
+    font-size:17px;
+  }
+  .final .btn-primary{margin-top:36px;}
+
+  footer{
+    border-top:1px solid var(--line);
+    padding:32px 0;
+  }
+  footer .wrap{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+  }
+  footer .mono{font-size:11px; color:var(--text-muted);}
+
+  /* ---------- reveal on scroll ---------- */
+  .reveal{
+    opacity:0;
+    transform:translateY(18px);
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+    .reveal{opacity:1; transform:none;}
+  }
+
+  @media (max-width:720px){
+    .grid{grid-template-columns:repeat(2, 1fr);}
+    .stamp{top:20px; right:16px; transform:rotate(9deg) scale(0.8);}
+    footer .wrap{flex-direction:column; align-items:flex-start;}
+  }
+  @media (max-width:460px){
+    .grid{grid-template-columns:1fr 1fr;}
+    .hero{padding-top:80px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand"><span class="dot"></span> MASTERMIND DNA</div>
+    <a class="nav-cta" href="#acquire">Ambil File</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="stamp">DECLASSIFIED</div>
+  <div class="wrap">
+    <div class="case-no">DOSSIER NO. 0419 — STATUS: TERBUKA UNTUK UMUM</div>
+    <h1>Bayangin punya dewan direksi pribadi... isinya <em>19 karakter</em> paling tajam mikirnya.</h1>
+    <p class="sub">Mastermind DNA — AI boardroom advisor. Lempar satu keputusan bisnis, biarkan 19 persona mendebatnya dari sudut yang saling bertentangan.</p>
+    <div class="hero-actions">
+      <a class="btn-primary" href="#acquire">Ambil Source Code-nya</a>
+      <a class="scroll-link" href="#exhibit-a">Lihat Demo ↓</a>
+    </div>
+  </div>
+</header>
+
+<section class="section reveal">
+  <div class="wrap">
+    <div class="eyebrow">Case Brief — Latar Belakang</div>
+    <h2>Brainstorming sendirian itu gampang kena bias.</h2>
+    <div class="brief-card">
+      <p>Waktu kamu mikir sendirian, otak kamu cenderung <strong>mencari validasi</strong>, bukan mengujinya. Semua ide kedengeran masuk akal karena nggak ada yang membantahnya.</p>
+      <p>Mastermind DNA dirancang buat jadi lawan bicara yang nggak sepakat sama kamu secara default — 19 persona dengan cara mikir yang saling bertabrakan, biar keputusan kamu diuji sebelum dieksekusi.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="wrap">
+    <div class="eyebrow">Personil — 19 Dossier</div>
+    <h2>Setiap persona punya gaya mikir sendiri. Sebagian identitasnya masih ditutup.</h2>
+    <div class="grid">
+
+      <div class="card">
+        <div class="dossier-no mono">Dossier 01/19</div>
+        <h3>THE ARCHITECT</h3>
+        <p class="trait">Mikir 10 langkah ke depan, ngerancang sistem bukan cuma solusi cepat.</p>
+      </div>
+
+      <div class="card">
+        <div class="dossier-no mono">Dossier 02/19</div>
+        <h3>THE PROVOCATEUR</h3>
+        <p class="trait">Sengaja nyari celah paling lemah dari argumen kamu.</p>
+      </div>
+
+      <div class="card">
+        <div class="dossier-no mono">Dossier 03/19</div>
+        <h3>THE ANALYST</h3>
+        <p class="trait">Angka dulu, opini belakangan. Nggak percaya klaim tanpa data.</p>
+      </div>
+
+      <div class="card">
+        <div class="dossier-no mono">Dossier 04/19</div>
+        <h3>THE SKEPTIC</h3>
+        <p class="trait">Menganggap semua asumsi salah sampai terbukti sebaliknya.</p>
+      </div>
+
+      <div class="card">
+        <div class="dossier-no mono">Dossier 05/19</div>
+        <h3>THE OPPORTUNIST</h3>
+        <p class="trait">Baca situasi cepat, ambil celah yang orang lain lewatkan.</p>
+      </div>
+
+      <div class="card">
+        <div class="dossier-no mono">Dossier 06/19</div>
+        <h3>THE GUARDIAN</h3>
+        <p class="trait">Selalu mikirin risiko dan downside paling parah dulu.</p>
+      </div>
+
+      <div class="card">
+        <div class="dossier-no mono">Dossier 07/19</div>
+        <h3>THE DISRUPTOR</h3>
+        <p class="trait">Merombak asumsi yang selama ini dianggap "aman".</p>
+      </div>
+
+      <div class="card">
+        <div class="dossier-no mono">Dossier 08/19</div>
+        <h3>THE MEDIATOR</h3>
+        <p class="trait">Nyari titik temu dari dua argumen yang paling bertentangan.</p>
+      </div>
+
+      <div class="card">
+        <div class="dossier-no mono">Dossier 09/19</div>
+        <h3>THE <span class="redact">XXXXXXXXX</span></h3>
+        <p class="trait">Identitas & gaya mikir masih dalam status classified.</p>
+      </div>
+
+      <div class="card">
+        <div class="dossier-no mono">Dossier 12/19</div>
+        <h3>THE <span class="redact">XXXXXXXXXX</span></h3>
+        <p class="trait">Identitas & gaya mikir masih dalam status classified.</p>
+      </div>
+
+      <div class="card">
+        <div class="dossier-no mono">Dossier 15/19</div>
+        <h3>THE <span class="redact">XXXXXXX</span></h3>
+        <p class="trait">Identitas & gaya mikir masih dalam status classified.</p>
+      </div>
+
+      <div class="card locked">
+        <div class="lock-num">+8</div>
+        <div class="mono">Dossier lainnya<br>terkunci di dalam file</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="exhibit-a">
+  <div class="wrap">
+    <div class="eyebrow">Exhibit A — Rekaman Sesi</div>
+    <h2>Dua persona, satu keputusan bisnis, dua kesimpulan yang bertolak belakang.</h2>
+    <div class="video-frame" role="button" tabindex="0" aria-label="Putar video demo Mastermind DNA">
+      <div class="play-btn"></div>
+    </div>
+    <p class="video-note">// GANTI DIV .video-frame DENGAN EMBED VIDEO ASLI (YouTube/iframe) SEBELUM PUBLISH</p>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="wrap">
+    <div class="eyebrow">Exhibit B — Materi Sumber</div>
+    <h2>Ini bukan cuma demo. Full source code-nya bisa kamu miliki.</h2>
+
+    <div class="code-block">
+<span class="c3">// mastermind-dna / config.env</span><br>
+<span class="c2">ANTHROPIC_API_KEY</span>=<span class="c1">"punya-kamu-sendiri"</span><br>
+<span class="c2">OPENAI_API_KEY</span>=<span class="c1">"opsional"</span><br>
+<span class="c3">// kamu yang kontrol biaya, bukan kami</span>
+    </div>
+
+    <ul class="feature-list">
+      <li><span class="chk">✓</span><span><strong>Full source code</strong> — React + integrasi AI backend, siap jalan.</span></li>
+      <li><span class="chk">✓</span><span><strong>19 persona</strong> dengan gaya mikir yang sudah didefinisikan.</span></li>
+      <li><span class="chk">✓</span><span><strong>BYOK</strong> — pakai API key kamu sendiri, kontrol penuh atas biaya.</span></li>
+      <li><span class="chk">✓</span><span><strong>README setup</strong> langkah demi langkah, nggak perlu jago coding.</span></li>
+      <li><span class="chk">✓</span><span><strong>Bebas dimodifikasi</strong> — jadikan produk turunan kamu sendiri.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section reveal" id="acquire">
+  <div class="wrap">
+    <div class="eyebrow">Pengajuan Akses</div>
+    <h2>Nggak ada harga baku. Kamu yang tentuin.</h2>
+
+    <div class="ticket">
+      <div class="tk-eyebrow mono">Tiket Akses — Case 0419</div>
+      <h3>Bayar Seikhlasnya</h3>
+      <p>Mulai dari yang paling receh sekalipun. Yang penting file-nya sampai ke tangan yang tepat.</p>
+      <div class="divider"></div>
+      <a class="btn-dark" href="#">Ambil Source Code-nya →</a>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal">
+  <div class="wrap">
+    <div class="eyebrow">Interogasi — Pertanyaan Umum</div>
+    <h2>Sebelum kamu tanya, kami udah siapin jawabannya.</h2>
+
+    <div class="qa">
+      <div class="qa-item">
+        <div class="qa-q">Q — Perlu jago coding nggak?</div>
+        <div class="qa-a">Nggak. Cukup ngerti dasar React. README-nya udah dibikin step-by-step dari nol.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q">Q — Ada biaya tambahan setelah beli?</div>
+        <div class="qa-a">Cuma biaya API key kamu sendiri (Claude/OpenAI), sesuai pemakaian. Nggak ada biaya langganan ke kami.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q">Q — Boleh dipakai buat produk sendiri?</div>
+        <div class="qa-a">Boleh. Source code jadi milik kamu sepenuhnya — mau dimodif, di-rebrand, atau dikembangin lagi, silakan.</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q">Q — Kalau saya nggak paham cara setup-nya?</div>
+        <div class="qa-a">README-nya dibuat detail per langkah. Kalau masih stuck, kontak tersedia di halaman produk.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final reveal">
+  <div class="wrap">
+    <h2>Kalau kamu builder atau suka eksperimen AI, file ini worth banget dibuka.</h2>
+    <p>19 persona. Satu keputusan bisnis kamu. Lihat siapa yang paling masuk akal.</p>
+    <a class="btn-primary" href="#acquire">Ambil Sekarang →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="mono">MASTERMIND DNA — CASE FILE 0419</div>
+    <div class="mono">BUILT BY ZYBO KIBO</div>
+  </div>
+</footer>
+
+<script>
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, {threshold:0.12});
+  els.forEach(el=>io.observe(el));
+
+  const videoFrame = document.querySelector('.video-frame');
+  if(videoFrame){
+    videoFrame.addEventListener('click', ()=>{
+      videoFrame.style.opacity = '0.6';
+    });
+  }
+</script>
+
+</body>
+</html>
